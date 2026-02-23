@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack Pro - College Attendance System</title>
+    
+    <!-- External Libraries via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* [Copy the entire CSS from previous response here] */
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background: #f1f5f9; 
+            color: var(--dark); 
+            line-height: 1.6; 
+        }
+        
+        /* Auth Container */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            background: var(--gradient-1);
+        }
+        
+        .auth-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            color: white;
+        }
+        
+        .auth-brand { text-align: center; margin-bottom: 40px; }
+        .auth-brand i { font-size: 4rem; margin-bottom: 20px; }
+        .auth-brand h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 10px; }
+        
+        .auth-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 500px;
+        }
+        
+        .auth-feature {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: var(--radius);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .auth-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+        
+        .auth-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s ease;
+        }
+        
+        .auth-tab.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+        
+        .auth-form { display: none; }
+        .auth-form.active { display: block; animation: fadeIn 0.3s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .role-card {
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .role-card:hover, .role-card.active {
+            border-color: var(--primary);
+            background: #e0e7ff;
+            transform: translateY(-2px);
+        }
+        
+        .role-card i {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--dark);
+            border: 2px solid #e2e8f0;
+        }
+        
+        .btn-sm { padding: 8px 16px; font-size: 0.875rem; }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+        
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+        
+        .divider span { padding: 0 15px; }
+        
+        .social-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .social-btn {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .social-btn:hover {
+            border-color: var(--primary);
+            background: #e0e7ff;
+        }
+        
+        /* App Layout */
+        .app-container { display: none; min-height: 100vh; }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        
+        .user-profile {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .user-info h4 { font-size: 0.95rem; color: var(--dark); }
+        .user-info p { font-size: 0.8rem; color: var(--gray); }
+        
+        .nav-menu { padding: 16px; }
+        .nav-section { margin-bottom: 24px; }
+        
+        .nav-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray);
+            margin-bottom: 8px;
+            padding: 0 12px;
+            font-weight: 600;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: #e0e7ff;
+            color: var(--primary);
+        }
+        
+        .nav-item i { width: 24px; text-align: center; }
+        
+        .nav-badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .main-content { margin-left: 280px; min-height: 100vh; }
+        
+        .top-header {
+            background: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+        
+        .search-box { position: relative; }
+        
+        .search-box input {
+            padding: 10px 16px 10px 40px;
+            border: 2px solid #e2e8f0;
+            border-radius: 24px;
+            width: 300px;
+            font-size: 0.9rem;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .header-right { display: flex; align-items: center; gap: 16px; }
+        
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #f1f5f9;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            position: relative;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 18px;
+            height: 18px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .content-wrapper { padding: 32px; }
+        
+        .dashboard-header { margin-bottom: 32px; }
+        .dashboard-header h2 { font-size: 1.8rem; color: var(--dark); margin-bottom: 8px; }
+        .dashboard-header p { color: var(--gray); }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+        
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .stat-icon.blue { background: #dbeafe; color: var(--info); }
+        .stat-icon.green { background: #d1fae5; color: var(--success); }
+        .stat-icon.orange { background: #fef3c7; color: var(--warning); }
+        .stat-icon.red { background: #fee2e2; color: var(--danger); }
+        
+        .stat-value { font-size: 2rem; font-weight: 800; color: var(--dark); margin-bottom: 4px; }
+        .stat-label { color: var(--gray); font-size: 0.875rem; }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title { font-size: 1.1rem; font-weight: 700; color: var(--dark); }
+        
+        .card-actions { display: flex; gap: 8px; }
+        
+        .card-body { padding: 24px; }
+        
+        /* QR Section */
+        .qr-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .qr-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .qr-display {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 20px 0;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .qr-timer {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--danger);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .scanner-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        #reader { width: 100% !important; border: none !important; }
+        
+        /* Tables */
+        .attendance-table { width: 100%; border-collapse: collapse; }
+        
+        .attendance-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray);
+            font-weight: 600;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .attendance-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        
+        .student-cell { display: flex; align-items: center; gap: 12px; }
+        
+        .student-avatar-sm {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .student-details h4 { font-size: 0.95rem; color: var(--dark); margin-bottom: 2px; }
+        .student-details p { font-size: 0.8rem; color: var(--gray); }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .status-present { background: #d1fae5; color: #065f46; }
+        .status-absent { background: #fee2e2; color: #991b1b; }
+        .status-late { background: #fef3c7; color: #92400e; }
+        .status-leave { background: #e0e7ff; color: #3730a3; }
+        
+        .action-bts { display: flex; gap: 8px; }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn.edit { background: #dbeafe; color: var(--info); }
+        .action-btn.delete { background: #fee2e2; color: var(--danger); }
+        
+        /* Leave Management */
+        .leave-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+        
+        .leave-tab {
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .leave-tab.active { background: var(--primary); color: white; }
+        
+        .leave-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .leave-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+        
+        .leave-type { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+        
+        .leave-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .leave-status.pending { background: #fef3c7; color: #92400e; }
+        .leave-status.approved { background: #d1fae5; color: #065f46; }
+        .leave-status.rejected { background: #fee2e2; color: #991b1b; }
+        
+        .leave-dates { font-size: 0.875rem; color: var(--gray); margin-bottom: 8px; }
+        .leave-reason { font-size: 0.875rem; color: var(--dark); margin-bottom: 12px; }
+        .leave-actions { display: flex; gap: 8px; }
+        
+        /* Notifications */
+        .notification-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+        }
+        
+        .notification-item:hover { background: #f8fafc; }
+        .notification-item.unread { background: #eff6ff; border-left: 3px solid var(--primary); }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .notification-content h4 { font-size: 0.95rem; color: var(--dark); margin-bottom: 4px; }
+        .notification-content p { font-size: 0.875rem; color: var(--gray); margin-bottom: 4px; }
+        .notification-time { font-size: 0.75rem; color: var(--gray); }
+        
+        /* Charts */
+        .chart-container { position: relative; height: 300px; }
+        
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .toast {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid var(--success);
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+        .toast.info { border-left-color: var(--info); }
+        
+        .toast-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .toast.success .toast-icon { background: #d1fae5; color: var(--success); }
+        .toast.error .toast-icon { background: #fee2e2; color: var(--danger); }
+        .toast.warning .toast-icon { background: #fef3c7; color: var(--warning); }
+        .toast.info .toast-icon { background: #dbeafe; color: var(--info); }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal.active { display: flex; }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body { padding: 24px; }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+        
+        .close-modal:hover { background: #f1f5f9; color: var(--danger); }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .menu-toggle { display: block; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .content-grid { grid-template-columns: 1fr; }
+            .qr-section { grid-template-columns: 1fr; }
+        }
+        
+        @media (max-width: 640px) {
+            .auth-container { flex-direction: column; }
+            .auth-left { display: none; }
+            .auth-right { padding: 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .social-login { grid-template-columns: 1fr; }
+            .search-box { display: none; }
+            .content-wrapper { padding: 16px; }
+        }
+        
+        /* Utility */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+        }
+        
+        .empty-state i { font-size: 4rem; color: #cbd5e1; margin-bottom: 16px; }
+        .empty-state h3 { color: var(--dark); margin-bottom: 8px; }
+        .empty-state p { color: var(--gray); margin-bottom: 24px; }
+        
+        .sync-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #f0fdf4;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: var(--success);
+            font-weight: 500;
+        }
+        
+        .sync-indicator.syncing {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+        
+        .sync-indicator i { animation: spin 1s linear infinite; }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Auth Container -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-left">
+            <div class="auth-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>EduTrack Pro</h1>
+                <p>Next-Gen Attendance Management System</p>
+            </div>
+            
+            <div class="auth-features">
+                <div class="auth-feature">
+                    <i class="fas fa-qrcode"></i>
+                    <h3>QR Code Scanning</h3>
+                    <p>Instant contactless attendance</p>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Real-time Analytics</h3>
+                    <p>Live tracking & insights</p>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-bell"></i>
+                    <h3>Smart Alerts</h3>
+                    <p>Instant notifications</p>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Enterprise Security</h3>
+                    <p>Role-based access control</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="auth-right">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+                    <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+                </div>
+                
+                <!-- Login Form -->
+                <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="role-selector">
+                        <div class="role-card active" onclick="selectRole('teacher', this)">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <h4>Teacher</h4>
+                        </div>
+                        <div class="role-card" onclick="selectRole('student', this)">
+                            <i class="fas fa-user-graduate"></i>
+                            <h4>Student</h4>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password" required>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.875rem; color: var(--gray);">
+                            <input type="checkbox" style="width: auto;"> Remember me
+                        </label>
+                        <a href="#" style="font-size: 0.875rem; color: var(--primary); text-decoration: none;">Forgot password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-sign-in-alt"></i> Sign In to Portal
+                    </button>
+                    
+                    <div class="divider"><span>OR</span></div>
+                    
+                    <div class="social-login">
+                        <button type="button" class="social-btn" onclick="socialLogin('google')">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                        <button type="button" class="social-btn" onclick="socialLogin('microsoft')">
+                            <i class="fab fa-microsoft"></i> Microsoft
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Registration Form -->
+                <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="role-selector">
+                        <div class="role-card active" onclick="selectRegRole('teacher', this)">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <h4>Teacher</h4>
+                        </div>
+                        <div class="role-card" onclick="selectRegRole('student', this)">
+                            <i class="fas fa-user-graduate"></i>
+                            <h4>Student</h4>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="regFirstName" placeholder="John" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="regLastName" placeholder="Doe" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="regEmail" placeholder="john.doe@college.edu" required>
+                    </div>
+                    
+                    <div class="form-group" id="departmentGroup">
+                        <label>Department</label>
+                        <select id="regDepartment" required>
+                            <option value="">Select Department</option>
+                            <option value="cs">Computer Science</option>
+                            <option value="math">Mathematics</option>
+                            <option value="physics">Physics</option>
+                            <option value="chemistry">Chemistry</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="studentIdGroup" style="display: none;">
+                        <label>Student ID</label>
+                        <input type="text" id="regStudentId" placeholder="ST2024001">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" placeholder="Create strong password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="regConfirmPassword" placeholder="Confirm password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: start; gap: 8px; cursor: pointer; font-size: 0.875rem; color: var(--gray);">
+                            <input type="checkbox" required style="width: auto; margin-top: 3px;">
+                            I agree to the Terms of Service and Privacy Policy
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="appContainer">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>EduTrack</span>
+                </div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar" id="sidebarAvatar">JD</div>
+                <div class="user-info">
+                    <h4 id="sidebarName">John Doe</h4>
+                    <p id="sidebarRole">Teacher</p>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <div class="nav-title">Main Menu</div>
+                    <div class="nav-item active" onclick="navigateTo('dashboard')">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('attendance')">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Attendance</span>
+                        <span class="nav-badge">3</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('qr')">
+                        <i class="fas fa-qrcode"></i>
+                        <span>QR Scanner</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('analytics')">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Analytics</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section" id="leaveNavSection">
+                    <div class="nav-title">Management</div>
+                    <div class="nav-item" onclick="navigateTo('leave')">
+                        <i class="fas fa-calendar-minus"></i>
+                        <span>Leave Management</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('reports')">
+                        <i class="fas fa-file-export"></i>
+                        <span>Reports</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">System</div>
+                    <div class="nav-item" onclick="navigateTo('notifications')">
+                        <i class="fas fa-bell"></i>
+                        <span>Notifications</span>
+                        <span class="nav-badge">5</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer" style="padding: 16px; border-top: 1px solid #e2e8f0; position: absolute; bottom: 0; width: 100%; background: white;">
+                <div class="sync-indicator" id="syncIndicator">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Synced</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search students, courses..." id="globalSearch">
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <button class="header-btn" onclick="toggleCloudSync()">
+                        <i class="fas fa-cloud"></i>
+                    </button>
+                    <button class="header-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="header-btn" onclick="showProfile()">
+                        <i class="fas fa-user"></i>
+                    </button>
+                    <button class="header-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Wrapper -->
+            <div class="content-wrapper" id="contentWrapper">
+                <!-- Dashboard View -->
+                <div class="view-section" id="dashboardView">
+                    <div class="dashboard-header">
+                        <h2>Dashboard Overview</h2>
+                        <p>Welcome back! Here's what's happening today.</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon blue">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statTotalStudents">156</div>
+                            <div class="stat-label">Total Students</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon green">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statPresent">142</div>
+                            <div class="stat-label">Present Today</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon orange">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statLate">8</div>
+                            <div class="stat-label">Late Arrivals</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon red">
+                                    <i class="fas fa-calendar-minus"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statLeave">6</div>
+                            <div class="stat-label">On Leave</div>
+                        </div>
+                    </div>
+                    
+                    <div class="content-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Real-time Attendance</h3>
+                                <div class="card-actions">
+                                    <button class="btn btn-sm btn-secondary" onclick="refreshData()">
+                                        <i class="fas fa-sync-alt"></i> Refresh
+                                    </button>
+                                    <button class="btn btn-sm" onclick="exportData()">
+                                        <i class="fas fa-download"></i> Export
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <table class="attendance-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Course</th>
+                                            <th>Status</th>
+                                            <th>Time</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendanceTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Recent Activity</h3>
+                                <button class="btn btn-sm btn-secondary">View All</button>
+                            </div>
+                            <div class="card-body" id="activityList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR Scanner View -->
+                <div class="view-section" id="qrView" style="display: none;">
+                    <div class="dashboard-header">
+                        <h2>QR Code Scanner</h2>
+                        <p>Scan student QR codes to mark attendance instantly.</p>
+                    </div>
+                    
+                    <div class="qr-section">
+                        <div class="qr-card">
+                            <h3 style="margin-bottom: 16px; color: var(--dark);">
+                                <i class="fas fa-camera" style="color: var(--primary); margin-right: 8px;"></i>
+                                Scan Student QR
+                            </h3>
+                            <div class="scanner-container">
+                                <div id="reader"></div>
+                            </div>
+                            <p style="margin-top: 16px; color: var(--gray); font-size: 0.875rem;">
+                                Position QR code within the frame
+                            </p>
+                            <div id="scanResult" style="margin-top: 16px; display: none;"></div>
+                        </div>
+                        
+                        <div class="qr-card">
+                            <h3 style="margin-bottom: 16px; color: var(--dark);">
+                                <i class="fas fa-qrcode" style="color: var(--secondary); margin-right: 8px;"></i>
+                                Session QR Code
+                            </h3>
+                            <div class="qr-display" id="sessionQRDisplay">
+                                <div id="sessionQR"></div>
+                                <div class="qr-timer" id="sessionQRTimer">300</div>
+                            </div>
+                            <p style="color: var(--gray); font-size: 0.875rem; margin-bottom: 16px;">
+                                Students can scan this to mark attendance<br>
+                                <strong>Valid for 5 minutes</strong>
+                            </p>
+                            <button class="btn" onclick="generateSessionQR()">
+                                <i class="fas fa-redo"></i> Generate New Code
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leave Management View -->
+                <div class="view-section" id="leaveView" style="display: none;">
+                    <div class="dashboard-header">
+                        <h2>Leave Management</h2>
+                        <p>Manage student and staff leave requests.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="leave-tabs">
+                                <button class="leave-tab active" onclick="switchLeaveTab('pending')">Pending (3)</button>
+                                <button class="leave-tab" onclick="switchLeaveTab('approved')">Approved</button>
+                                <button class="leave-tab" onclick="switchLeaveTab('rejected')">Rejected</button>
+                                <button class="leave-tab" onclick="switchLeaveTab('all')">All Requests</button>
+                            </div>
+                            <button class="btn btn-sm" onclick="openLeaveModal()">
+                                <i class="fas fa-plus"></i> New Request
+                            </button>
+                        </div>
+                        <div class="card-body" id="leaveContainer"></div>
+                    </div>
+                </div>
+
+                <!-- Analytics View -->
+                <div class="view-section" id="analyticsView" style="display: none;">
+                    <div class="dashboard-header">
+                        <h2>Analytics & Reports</h2>
+                        <p>Comprehensive attendance insights and trends.</p>
+                    </div>
+                    
+                    <div class="content-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Attendance Trends</h3>
+                                <select class="btn btn-sm btn-secondary" style="border: none;">
+                                    <option>Last 7 Days</option>
+                                    <option>Last 30 Days</option>
+                                    <option>This Semester</option>
+                                </select>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="trendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Department Distribution</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="deptChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications View -->
+                <div class="view-section" id="notificationsView" style="display: none;">
+                    <div class="dashboard-header">
+                        <h2>Notifications</h2>
+                        <p>Stay updated with real-time alerts.</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">All Notifications</h3>
+                            <button class="btn btn-sm btn-secondary" onclick="markAllRead()">
+                                Mark all as read
+                            </button>
+                        </div>
+                        <div class="card-body" id="notificationsList"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leave Modal -->
+    <div class="modal" id="leaveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Apply for Leave</h3>
+                <button class="close-modal" onclick="closeModal('leaveModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="submitLeave(event)">
+                    <div class="form-group">
+                        <label>Leave Type</label>
+                        <select required>
+                            <option value="">Select Type</option>
+                            <option value="sick">Sick Leave</option>
+                            <option value="personal">Personal Leave</option>
+                            <option value="family">Family Emergency</option>
+                            <option value="academic">Academic Event</option>
+                        </select>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <textarea rows="3" placeholder="Enter detailed reason..." required style="width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit;"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Attach Document (if any)</label>
+                        <input type="file" style="padding: 8px; width: 100%;">
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-paper-plane"></i> Submit Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const AppState = {
+            currentUser: null,
+            userRole: 'teacher',
+            isAuthenticated: false,
+            currentView: 'dashboard',
+            qrScanner: null,
+            attendanceData: [],
+            notifications: [],
+            leaveRequests: [],
+            charts: {}
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeData();
+        });
+
+        function initializeData() {
+            AppState.attendanceData = [
+                { id: 1, name: 'Alice Smith', roll: 'ST2024001', course: 'CS101', status: 'present', time: '09:45 AM', avatar: 'AS' },
+                { id: 2, name: 'Bob Johnson', roll: 'ST2024002', course: 'CS101', status: 'present', time: '09:46 AM', avatar: 'BJ' },
+                { id: 3, name: 'Charlie Brown', roll: 'ST2024003', course: 'CS202', status: 'absent', time: '-', avatar: 'CB' },
+                { id: 4, name: 'Diana Prince', roll: 'ST2024004', course: 'MATH301', status: 'present', time: '09:48 AM', avatar: 'DP' },
+                { id: 5, name: 'Eve Anderson', roll: 'ST2024005', course: 'CS101', status: 'late', time: '10:05 AM', avatar: 'EA' },
+            ];
+
+            AppState.notifications = [
+                { id: 1, type: 'attendance', title: 'Attendance Marked', message: 'Alice Smith checked in to CS101', time: '2 mins ago', read: false, icon: 'check-circle', color: 'success' },
+                { id: 2, type: 'leave', title: 'Leave Request', message: 'Bob Johnson requested sick leave', time: '15 mins ago', read: false, icon: 'calendar-minus', color: 'warning' },
+                { id: 3, type: 'system', title: 'System Update', message: 'Cloud sync completed successfully', time: '1 hour ago', read: true, icon: 'cloud', color: 'info' },
+            ];
+
+            AppState.leaveRequests = [
+                { id: 1, name: 'Bob Johnson', type: 'Sick Leave', startDate: '2024-01-15', endDate: '2024-01-16', reason: 'Fever and cold', status: 'pending', avatar: 'BJ' },
+                { id: 2, name: 'Charlie Brown', type: 'Personal', startDate: '2024-01-18', endDate: '2024-01-20', reason: 'Family function', status: 'approved', avatar: 'CB' },
+                { id: 3, name: 'Eve Anderson', type: 'Academic', startDate: '2024-01-22', endDate: '2024-01-24', reason: 'Conference attendance', status: 'pending', avatar: 'EA' },
+            ];
+        }
+
+        // Auth Functions
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            document.getElementById(tab + 'Form').classList.add('active');
+        }
+
+        function selectRole(role, element) {
+            AppState.userRole = role;
+            document.querySelectorAll('.role-card').forEach(r => r.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function selectRegRole(role, element) {
+            AppState.userRole = role;
+            document.querySelectorAll('#registerForm .role-card').forEach(r => r.classList.remove('active'));
+            element.classList.add('active');
+            
+            const deptGroup = document.getElementById('departmentGroup');
+            const studentIdGroup = document.getElementById('studentIdGroup');
+            
+            if (role === 'student') {
+                deptGroup.style.display = 'none';
+                studentIdGroup.style.display = 'block';
+            } else {
+                deptGroup.style.display = 'block';
+                studentIdGroup.style.display = 'none';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            
+            AppState.currentUser = {
+                email: email,
+                name: email.includes('teacher') ? 'Dr. John Doe' : 'Alice Smith',
+                role: AppState.userRole,
+                id: AppState.userRole === 'teacher' ? 'TCH001' : 'ST2024001'
+            };
+            
+            AppState.isAuthenticated = true;
+            showToast('Success', `Welcome back, ${AppState.currentUser.name}!`, 'success');
+            initializeApp();
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('regFirstName').value;
+            const lastName = document.getElementById('regLastName').value;
+            
+            AppState.currentUser = {
+                name: `${firstName} ${lastName}`,
+                role: AppState.userRole,
+                email: document.getElementById('regEmail').value
+            };
+            
+            AppState.isAuthenticated = true;
+            showToast('Success', 'Account created successfully!', 'success');
+            initializeApp();
+        }
+
+        function socialLogin(provider) {
+            showToast('Info', `Connecting to ${provider}...`, 'info');
+            setTimeout(() => {
+                AppState.currentUser = { name: 'Google User', role: 'teacher', email: 'user@gmail.com' };
+                AppState.isAuthenticated = true;
+                initializeApp();
+            }, 1500);
+        }
+
+        function initializeApp() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            updateUserInterface();
+            renderAttendanceTable();
+            renderActivityList();
+            renderNotifications();
+            renderLeaveRequests('pending');
+            initializeCharts();
+            startCloudSync();
+        }
+
+        function updateUserInterface() {
+            const user = AppState.currentUser;
+            document.getElementById('sidebarName').textContent = user.name;
+            document.getElementById('sidebarRole').textContent = user.role === 'teacher' ? 'Teacher' : 'Student';
+            document.getElementById('sidebarAvatar').textContent = user.name.split(' ').map(n => n[0]).join('');
+            
+            if (user.role === 'student') {
+                document.getElementById('statTotalStudents').textContent = '6';
+                document.querySelector('.stat-label').textContent = 'Total Courses';
+            }
+        }
+
+        function navigateTo(view) {
+            AppState.currentView = view;
+            document.querySelectorAll('.view-section').forEach(v => v.style.display = 'none');
+            
+            const viewMap = {
+                'dashboard': 'dashboardView',
+                'attendance': 'dashboardView',
+                'qr': 'qrView',
+                'leave': 'leaveView',
+                'analytics': 'analyticsView',
+                'notifications': 'notificationsView',
+                'reports': 'analyticsView',
+                'settings': 'dashboardView'
+            };
+            
+            const target = document.getElementById(viewMap[view]);
+            if (target) target.style.display = 'block';
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (event && event.target) event.target.closest('.nav-item')?.classList.add('active');
+            
+            if (view === 'qr') setTimeout(initializeQRScanner, 100);
+            if (window.innerWidth <= 1024) document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function initializeQRScanner() {
+            if (AppState.qrScanner) return;
+            
+            const reader = document.getElementById('reader');
+            if (!reader) return;
+            
+            AppState.qrScanner = new Html5Qrcode("reader");
+            
+            AppState.qrScanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                onScanSuccess,
+                onScanFailure
+            ).catch(err => {
+                reader.innerHTML = `
+                    <div style="padding: 40px; text-align: center; color: var(--gray);">
+                        <i class="fas fa-camera-slash" style="font-size: 3rem; margin-bottom: 16px;"></i>
+                        <p>Camera access required</p>
+                        <button class="btn btn-sm" style="margin-top: 16px;" onclick="initializeQRScanner()">Retry Camera</button>
+                    </div>
+                `;
+            });
+        }
+
+        function onScanSuccess(decodedText) {
+            try {
+                const data = JSON.parse(decodedText);
+                if (data.studentId) markAttendance(data);
+                
+                const resultDiv = document.getElementById('scanResult');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 16px; color: #166534;">
+                        <i class="fas fa-check-circle" style="margin-right: 8px;"></i>
+                        <strong>Attendance Marked!</strong><br>
+                        <small>Student: ${data.name || 'Unknown'}</small>
+                    </div>
+                `;
+                setTimeout(() => resultDiv.style.display = 'none', 3000);
+                showToast('Success', `Marked attendance for ${data.name || 'Student'}`, 'success');
+            } catch (e) {
+                showToast('Error', 'Invalid QR code format', 'error');
+            }
+        }
+
+        function onScanFailure(error) {}
+
+        function generateSessionQR() {
+            const qrContainer = document.getElementById('sessionQR');
+            qrContainer.innerHTML = '';
+            
+            const sessionData = {
+                sessionId: 'SES' + Date.now(),
+                course: 'CS101',
+                timestamp: new Date().toISOString(),
+                teacherId: AppState.currentUser?.id || 'TCH001'
+            };
+            
+            new QRCode(qrContainer, {
+                text: JSON.stringify(sessionData),
+                width: 200,
+                height: 200,
+                colorDark: '#1e293b',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            let timeLeft = 300;
+            const timerEl = document.getElementById('sessionQRTimer');
+            
+            const countdown = setInterval(() => {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                timerEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+                if (timeLeft <= 0) clearInterval(countdown);
+            }, 1000);
+            
+            showToast('Success', 'New session QR generated (5 min)', 'success');
+        }
+
+        function markAttendance(studentData) {
+            const existing = AppState.attendanceData.find(a => a.roll === studentData.studentId);
+            if (existing) {
+                existing.status = 'present';
+                existing.time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                renderAttendanceTable();
+                addActivity(`${existing.name} checked in via QR`, 'just now');
+            }
+        }
+
+        function renderAttendanceTable() {
+            const tbody = document.getElementById('attendanceTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = AppState.attendanceData.map(student => `
+                <tr>
+                    <td>
+                        <div class="student-cell">
+                            <div class="student-avatar-sm">${student.avatar}</div>
+                            <div class="student-details">
+                                <h4>${student.name}</h4>
+                                <p>${student.roll}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${student.course}</td>
+                    <td>
+                        <span class="status-badge status-${student.status}">
+                            <i class="fas fa-${student.status === 'present' ? 'check-circle' : student.status === 'absent' ? 'times-circle' : 'clock'}"></i>
+                            ${student.status.charAt(0).toUpperCase() + student.status.slice(1)}
+                        </span>
+                    </td>
+                    <td>${student.time}</td>
+                    <td>
+                        <div class="action-bts">
+                            <button class="action-btn edit" onclick="editAttendance(${student.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteAttendance(${student.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderActivityList() {
+            const container = document.getElementById('activityList');
+            if (!container) return;
+            
+            const activities = [
+                { icon: 'qrcode', text: 'Alice Smith checked in via QR', time: '2 mins ago', color: 'success' },
+                { icon: 'calendar-check', text: 'CS101 attendance completed', time: '15 mins ago', color: 'info' },
+                { icon: 'exclamation-triangle', text: 'Low attendance alert: CS202', time: '1 hour ago', color: 'warning' },
+                { icon: 'file-export', text: 'Monthly report generated', time: '2 hours ago', color: 'primary' },
+            ];
+            
+            container.innerHTML = activities.map(act => `
+                <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--${act.color}-light); color: var(--${act.color}); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-${act.icon}"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 0.95rem; color: var(--dark);">${act.text}</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">${act.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addActivity(text, time) {
+            const container = document.getElementById('activityList');
+            if (container) {
+                const div = document.createElement('div');
+                div.style.cssText = 'display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; animation: slideIn 0.3s ease;';
+                div.innerHTML = `
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #d1fae5; color: var(--success); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 0.95rem; color: var(--dark);">${text}</div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">${time}</div>
+                    </div>
+                `;
+                container.insertBefore(div, container.firstChild);
+            }
+        }
+
+        function renderNotifications() {
+            const container = document.getElementById('notificationsList');
+            if (!container) return;
+            
+            container.innerHTML = AppState.notifications.map(notif => `
+                <div class="notification-item ${notif.read ? '' : 'unread'}" onclick="markAsRead(${notif.id})">
+                    <div class="notification-icon" style="background: #f0f9ff; color: var(--${notif.color});">
+                        <i class="fas fa-${notif.icon}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <h4>${notif.title}</h4>
+                        <p>${notif.message}</p>
+                        <div class="notification-time">${notif.time}</div>
+                    </div>
+                    ${!notif.read ? '<div style="width: 8px; height: 8px; background: var(--primary); border-radius: 50%;"></div>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function markAsRead(id) {
+            const notif = AppState.notifications.find(n => n.id === id);
+            if (notif) {
+                notif.read = true;
+                renderNotifications();
+            }
+        }
+
+        function markAllRead() {
+            AppState.notifications.forEach(n => n.read = true);
+            renderNotifications();
+            showToast('Success', 'All notifications marked as read', 'success');
+        }
+
+        function switchLeaveTab(tab) {
+            document.querySelectorAll('.leave-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderLeaveRequests(tab);
+        }
+
+        function renderLeaveRequests(filter) {
+            const container = document.getElementById('leaveContainer');
+            if (!container) return;
+            
+            let requests = AppState.leaveRequests;
+            if (filter !== 'all') requests = requests.filter(r => r.status === filter);
+            
+            if (requests.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No requests found</h3>
+                        <p>There are no ${filter} leave requests.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = requests.map(req => `
+                <div class="leave-card">
+                    <div class="leave-header">
+                        <div class="leave-type">
+                            <div class="student-avatar-sm" style="width: 32px; height: 32px; font-size: 0.875rem;">${req.avatar}</div>
+                            <div>
+                                <div style="font-weight: 600;">${req.name}</div>
+                                <div style="font-size: 0.875rem; color: var(--gray);">${req.type}</div>
+                            </div>
+                        </div>
+                        <span class="leave-status ${req.status}">${req.status}</span>
+                    </div>
+                    <div class="leave-dates">
+                        <i class="fas fa-calendar"></i> ${req.startDate} to ${req.endDate}
+                    </div>
+                    <div class="leave-reason">${req.reason}</div>
+                    ${req.status === 'pending' ? `
+                        <div class="leave-actions">
+                            <button class="btn btn-sm btn-success" onclick="approveLeave(${req.id})">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectLeave(${req.id})">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function openLeaveModal() {
+            document.getElementById('leaveModal').classList.add('active');
+        }
+
+        function submitLeave(e) {
+            e.preventDefault();
+            closeModal('leaveModal');
+            showToast('Success', 'Leave request submitted for approval', 'success');
+            
+            AppState.leaveRequests.unshift({
+                id: Date.now(),
+                name: AppState.currentUser.name,
+                type: 'Sick Leave',
+                startDate: '2024-01-25',
+                endDate: '2024-01-26',
+                reason: 'Medical appointment',
+                status: 'pending',
+                avatar: AppState.currentUser.name.split(' ').map(n => n[0]).join('')
+            });
+            
+            renderLeaveRequests('pending');
+        }
+
+        function approveLeave(id) {
+            const req = AppState.leaveRequests.find(r => r.id === id);
+            if (req) {
+                req.status = 'approved';
+                renderLeaveRequests('pending');
+                showToast('Success', `Approved leave for ${req.name}`, 'success');
+            }
+        }
+
+        function rejectLeave(id) {
+            const req = AppState.leaveRequests.find(r => r.id === id);
+            if (req) {
+                req.status = 'rejected';
+                renderLeaveRequests('pending');
+                showToast('Info', `Rejected leave for ${req.name}`, 'warning');
+            }
+        }
+
+        function initializeCharts() {
+            const trendCtx = document.getElementById('trendChart');
+            if (trendCtx) {
+                AppState.charts.trend = new Chart(trendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                        datasets: [{
+                            label: 'Attendance %',
+                            data: [92, 88, 95, 90, 85, 78],
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: false, min: 60, max: 100 } }
+                    }
+                });
+            }
+            
+            const deptCtx = document.getElementById('deptChart');
+            if (deptCtx) {
+                AppState.charts.dept = new Chart(deptCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['CS', 'Math', 'Physics', 'Chemistry'],
+                        datasets: [{
+                            data: [45, 25, 20, 10],
+                            backgroundColor: ['#4f46e5', '#ec4899', '#10b981', '#f59e0b'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        }
+
+        function startCloudSync() {
+            setInterval(() => {
+                const indicator = document.getElementById('syncIndicator');
+                indicator.classList.add('syncing');
+                indicator.innerHTML = '<i class="fas fa-sync-alt"></i><span>Syncing...</span>';
+                
+                setTimeout(() => {
+                    indicator.classList.remove('syncing');
+                    indicator.innerHTML = '<i class="fas fa-check-circle"></i><span>Synced</span>';
+                }, 2000);
+            }, 30000);
+        }
+
+        function toggleCloudSync() {
+            showToast('Sync', 'Manual sync initiated', 'info');
+            const indicator = document.getElementById('syncIndicator');
+            indicator.classList.add('syncing');
+            setTimeout(() => {
+                indicator.classList.remove('syncing');
+                showToast('Success', 'Data synchronized with cloud', 'success');
+            }, 1500);
+        }
+
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = { success: 'check-circle', error: 'exclamation-circle', warning: 'exclamation-triangle', info: 'info-circle' };
+            
+            toast.innerHTML = `
+                <div class="toast-icon" style="background: ${type === 'success' ? '#d1fae5' : type === 'error' ? '#fee2e2' : type === 'warning' ? '#fef3c7' : '#dbeafe'}; color: var(--${type});">
+                    <i class="fas fa-${icons[type]}"></i>
+                </div>
+                <div class="toast-content">
+                    <h4>${title}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function refreshData() {
+            showToast('Refreshing', 'Updating attendance data...', 'info');
+            setTimeout(() => {
+                renderAttendanceTable();
+                showToast('Success', 'Data refreshed', 'success');
+            }, 1000);
+        }
+
+        function exportData() {
+            showToast('Exporting', 'Preparing CSV report...', 'info');
+            setTimeout(() => showToast('Success', 'Report downloaded successfully', 'success'), 1500);
+        }
+
+        function logout() {
+            AppState.isAuthenticated = false;
+            AppState.currentUser = null;
+            location.reload();
+        }
+
+        function showNotifications() { navigateTo('notifications'); }
+        function showProfile() { showToast('Profile', 'Opening profile settings...', 'info'); }
+        function editAttendance(id) { showToast('Edit', `Editing attendance for ID: ${id}`, 'info'); }
+        function deleteAttendance(id) { showToast('Delete', `Removing attendance record ${id}`, 'warning'); }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
